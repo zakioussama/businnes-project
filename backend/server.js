@@ -24,7 +24,7 @@ app.use('/api/users', userRoutes);
 
 // --- Root Route ---
 app.get('/', (req, res) => {
-  res.json({ message: 'Lundi Evening Backend is running!' });
+  res.json({ message: 'The Backend is running!' });
 });
 
 // --- Generic Error Handler ---

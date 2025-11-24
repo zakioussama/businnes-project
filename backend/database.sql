@@ -1,8 +1,8 @@
 -- LUNDI EVENING BACKEND - SQL SCHEMA
 
 -- Create the database if it doesn't exist
-CREATE DATABASE IF NOT EXISTS lundi_evening_db;
-USE lundi_evening_db;
+CREATE DATABASE IF NOT EXISTS hafeez_db;
+USE hafeez_db;
 
 -- 1. USERS
 CREATE TABLE users (
