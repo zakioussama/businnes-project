@@ -74,7 +74,7 @@ CREATE TABLE sales (
     profile_id INT NOT NULL,
     start_date DATE,
     end_date DATE,
-    renewal_status ENUM('active', 'expired', 'pending') DEFAULT 'pending',
+    status ENUM('active', 'expired', 'pending', 'cancelled') DEFAULT 'pending',
     price DECIMAL(10, 2) NOT NULL,
     cost DECIMAL(10, 2) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
