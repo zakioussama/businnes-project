@@ -8,6 +8,8 @@ import userRoutes from './src/routes/userRoutes.js';
 import clientRoutes from './src/routes/clientRoutes.js';
 import supplierRoutes from './src/routes/supplierRoutes.js';
 import productRoutes from './src/routes/productRoutes.js';
+import inventoryAccountRoutes from './src/routes/inventoryAccountRoutes.js';
+import inventoryProfileRoutes from './src/routes/inventoryProfileRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -27,6 +29,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/suppliers', supplierRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/inventory/accounts', inventoryAccountRoutes);
+app.use('/api/inventory/profiles', inventoryProfileRoutes);
 
 // --- Root Route ---
 app.get('/', (req, res) => {
