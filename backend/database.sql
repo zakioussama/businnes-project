@@ -88,12 +88,37 @@ CREATE TABLE tickets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     client_id INT,
-    type VARCHAR(100),
+    type ENUM('request_account','issue','other') NOT NULL,
+    priority ENUM('low','medium','high') DEFAULT 'medium',
     description TEXT NOT NULL,
-    status ENUM('open', 'pending', 'closed') DEFAULT 'open',
+    status ENUM('open','pending','assigned','closed') DEFAULT 'open',
+    assigned_to INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (client_id) REFERENCES clients(id)
+    FOREIGN KEY (client_id) REFERENCES clients(id),
+    FOREIGN KEY (assigned_to) REFERENCES users(id)
+);
+
+-- 9. NOTIFICATIONS
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    message TEXT,
+    read_status BOOLEAN DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 10. LOGS
+CREATE TABLE logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    action VARCHAR(255) NOT NULL,
+    details TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 -- --- INDEXES FOR PERFORMANCE ---
@@ -108,3 +133,6 @@ CREATE INDEX idx_sales_agent_id ON sales(agent_id);
 CREATE INDEX idx_sales_profile_id ON sales(profile_id);
 CREATE INDEX idx_tickets_user_id ON tickets(user_id);
 CREATE INDEX idx_tickets_client_id ON tickets(client_id);
+CREATE INDEX idx_tickets_assigned_to ON tickets(assigned_to);
+CREATE INDEX idx_notifications_user_id ON notifications(user_id);
+CREATE INDEX idx_logs_user_id ON logs(user_id);
