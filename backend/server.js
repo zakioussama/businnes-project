@@ -13,6 +13,10 @@ import inventoryProfileRoutes from './src/routes/inventoryProfileRoutes.js';
 import salesRoutes from './src/routes/salesRoutes.js';
 import ticketRoutes from './src/routes/ticketRoutes.js';
 import notificationRoutes from './src/routes/notificationRoutes.js';
+import financeRoutes from './src/routes/financeRoutes.js';
+import expensesRoutes from './src/routes/expensesRoutes.js';
+import performanceRoutes from './src/routes/performanceRoutes.js';
+import cashboxRoutes from './src/routes/cashboxRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -37,6 +41,10 @@ app.use('/api/inventory/profiles', inventoryProfileRoutes);
 app.use('/api/sales', salesRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/finance', financeRoutes);
+app.use('/api/expenses', expensesRoutes);
+app.use('/api/performance', performanceRoutes);
+app.use('/api/cashbox', cashboxRoutes);
 
 // --- Root Route ---
 app.get('/', (req, res) => {

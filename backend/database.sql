@@ -136,3 +136,59 @@ CREATE INDEX idx_tickets_client_id ON tickets(client_id);
 CREATE INDEX idx_tickets_assigned_to ON tickets(assigned_to);
 CREATE INDEX idx_notifications_user_id ON notifications(user_id);
 CREATE INDEX idx_logs_user_id ON logs(user_id);
+-- PHASE 6: FINANCE & OFFICE MODULE
+ALTER TABLE products ADD COLUMN roi_target DECIMAL(10, 2) DEFAULT 0;
+
+-- 11. FINANCE MOVEMENTS
+CREATE TABLE finance_movements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    type ENUM('INCOME','EXPENSE') NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    source ENUM('SALE','PURCHASE','OPERATIONAL','OTHER') NOT NULL,
+    reference_id INT,
+    description TEXT,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+-- 12. EXPENSES
+CREATE TABLE expenses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category ENUM('SUPPLIER','OPERATIONS','TEAM_PAYMENT','OTHER') NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    description TEXT,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+-- 13. AGENT PERFORMANCE
+CREATE TABLE agent_performance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    agent_id INT NOT NULL,
+    date DATE NOT NULL,
+    sales_count INT DEFAULT 0,
+    revenue_generated DECIMAL(10, 2) DEFAULT 0,
+    attendance ENUM('PRESENT','ABSENT','LATE') NOT NULL,
+    notes TEXT,
+    UNIQUE(agent_id, date),
+    FOREIGN KEY (agent_id) REFERENCES users(id)
+);
+
+-- 14. CASHBOX
+CREATE TABLE cashbox (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    amount DECIMAL(10, 2) NOT NULL,
+    movement_type ENUM('ADD','REMOVE') NOT NULL,
+    description TEXT,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+-- Add new indexes
+CREATE INDEX idx_finance_movements_created_by ON finance_movements(created_by);
+CREATE INDEX idx_expenses_created_by ON expenses(created_by);
+CREATE INDEX idx_agent_performance_agent_id ON agent_performance(agent_id);
+CREATE INDEX idx_cashbox_created_by ON cashbox(created_by);
