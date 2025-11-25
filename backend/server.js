@@ -5,6 +5,9 @@ import dotenv from 'dotenv';
 import { testConnection } from './src/config/database.js';
 import authRoutes from './src/routes/authRoutes.js';
 import userRoutes from './src/routes/userRoutes.js';
+import clientRoutes from './src/routes/clientRoutes.js';
+import supplierRoutes from './src/routes/supplierRoutes.js';
+import productRoutes from './src/routes/productRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -21,6 +24,9 @@ app.use(express.urlencoded({ extended: true })); // Parse URL-encoded data
 // --- API Routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/clients', clientRoutes);
+app.use('/api/suppliers', supplierRoutes);
+app.use('/api/products', productRoutes);
 
 // --- Root Route ---
 app.get('/', (req, res) => {
