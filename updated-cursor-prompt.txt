@@ -1,0 +1,171 @@
+You are an expert frontend engineer. Generate a complete, ready-to-run React + Vite + TypeScript frontend project scaffold and a visual-first component library for a clean business-management UI inspired by IceScrum but minimal: white background + a three-color system. Produce code only (no long explanations) and include runnable commands and sample data. Keep UI subtle and professional.
+
+The project contains a backend folder.  
+⚠️ IMPORTANT: You may READ the backend folder and use its files ONLY for CONTEXT.  
+❌ DO NOT modify, refactor, delete, or rewrite any backend files unless I explicitly ask.  
+You may reference backend structure, routes, models, controllers, or API endpoints only to inform your frontend code.
+
+High-level purpose
+- The backend is presumed implemented to the spec. The frontend must be role-aware (Admin, Supervisor, Agent, Client) and provide tailored dashboards, full CRUD/management UIs for Clients, Products, Suppliers, Inventory, Sales, Tickets, Office (finance), Reports, Audit logs, and an internal notifications system and webhook settings UI.
+- Build with accessibility, reusability, high TypeScript quality, and clearly-typed API client stubs to call the backend. Include sample in-memory data and stubs where backend endpoints are referenced.
+
+Requirements & constraints
+- Tech stack: React (latest) + Vite + TypeScript.
+- Styling: Tailwind CSS. Use a Tailwind config that defines a neutral grayscale scale and a 3-color system:
+  - Primary: #3B82F6 (blue)
+  - Accent: #8B5CF6 (purple)
+  - Status/Highlight: #10B981 (emerald)
+  - Base surface: White (#FFFFFF) and semantic gray scale (use Tailwind defaults).
+- UI primitives: ShadCN style (component-first, accessible), use Lucide icons.
+- Accessibility: keyboard navigable, semantic HTML, ARIA attributes where needed, color contrast OK.
+- Responsiveness: mobile-first, breakpoints for tablet/desktop.
+- Minimal visual weight: mostly white surfaces, subtle shadows (shadow-sm), rounded corners (rounded-lg/2xl), and restrained use of the 3 colors only for actions / highlights.
+- Role-based routing and UI: sidebar and pages adapt to the signed-in user's role. Implement a RoleGuard/HOC to protect pages and hide UI elements per permissions.
+- Auth: simple stubbed auth flow for demo: login (choose role), store JWT-like token in memory/localStorage, and provide `useAuth()` hook that exposes role. Pages should fetch sample data appropriate to role. Backend endpoints: POST /api/auth/login, POST /api/auth/register.
+- Notifications: in-app notification bell in Topbar, dropdown with unread counts; include a WebSocket / SSE placeholder client for real-time notifications. Backend endpoint: GET /api/notifications.
+- API integration: include an `api/` folder with typed Axios client and service functions for all major modules (users, clients, products, inventory, sales, tickets, office/reports, audit, webhooks). Use TypeScript interfaces for request/response shapes and add fallback in-memory seed data when offline. Base URL should be configurable (default: http://localhost:5000/api).
+- Webhook settings: provide a settings page to configure Make.com/webhook endpoints and toggle webhook events (sale.created, sale.renewed, ticket.created). Include "Test webhook" functionality that sends sample payloads.
+- Audit log: immutable UI to view actions with filters (user, action type, date range) and simple search. Backend endpoint: GET /api/logs (if available).
+- Workflow / sales lifecycle UI: create UI controls to Renew, Reactivate, Evict (expel), Delete a sale and show lifecycle state and history per sale. Backend endpoints: PUT /api/sales/:id/renew, PUT /api/sales/:id/reactivate, PUT /api/sales/:id/expel, DELETE /api/sales/:id.
+- Inventory linking: when creating a sale, present inventory picker with account/profile split (Profile 1..n). Show inventory status (Available, Occupied, Under Maintenance). Backend endpoints: GET /api/inventory-accounts, GET /api/inventory-profiles.
+- Tickets: Kanban-like ticket board where agents create account requests and report account issues; supervisors can assign, change status, and close. Client self-service portal pages provide simplified client actions (view purchases, request renewal, report issue). Backend endpoints: GET /api/tickets, POST /api/tickets, PUT /api/tickets/:id/assign, PUT /api/tickets/:id/status.
+- Office/Finance: pages and components for revenue vs expenses charts (mocked), profit per product, and team performance (mocked). Backend endpoints: GET /api/finance, GET /api/performance, GET /api/expenses, GET /api/cashbox.
+- Client Management (CRM): client CRUD, client profile page with sales history and quick actions (renew/reactivate/evict). Backend endpoints: GET /api/clients, POST /api/clients, GET /api/clients/:id, PUT /api/clients/:id, DELETE /api/clients/:id.
+- Product & Supplier Management: product types, product variants (duration, capacity), product attributes (renewable, warranty), cost/ROI fields. Backend endpoints: GET /api/products, POST /api/products, GET /api/suppliers, POST /api/suppliers.
+- RBAC UI: pages to manage roles, permissions and hierarchical user assignment (Admin > Supervisor > Agent). Supervisor sees "Office" items; agent sees CRM, Sales, Tickets; client sees only client portal items. Backend endpoints: GET /api/users, POST /api/users, PUT /api/users/:id.
+- Audit & Immutable actions: visually emphasize actions logged and provide links to view audit details.
+- Tests: TypeScript strict mode on; Vitest + testing-library example for one component.
+- Project should include a single "Playground" demo page that shows components, role switcher, and seeds for all modules.
+
+UI/UX details
+- AppShell: fixed left sidebar (collapse to icons), topbar fixed; main content scrolls. Sidebar items vary by role (Dashboard, Clients, Products, Inventory, Sales, Tickets, Office, Suppliers, Users, Settings, Playground).
+- Dashboards: provide 4 distinct dashboards (Agent, Supervisor, Admin, Client) with role-specific cards and metrics. Client portal dashboard is simplified.
+  - Agent Dashboard: "Sales expiring today", "Open support tickets", "New sales of the day", "Pending requests".
+  - Supervisor Dashboard: "Pending agent account requests", "Team performance", "Revenue vs Expenses of the day", "Critical tickets".
+  - Admin Dashboard: system health, global metrics, audit quick view, logs.
+  - Client Dashboard: "My active sales", "Pending renewals", "Open tickets", "Account summary".
+- Cards & Tables: use Card and Table components everywhere. Table includes sorting, simple pagination, sticky header, zebra rows.
+- Kanban: used for Tickets and optionally Sales backlog; implement with @dnd-kit/core and @dnd-kit/sortable (modern, accessible alternative) and seed tickets with different statuses & priorities.
+- Inventory UI: show accounts with split profiles; allow upload CSV modal for supervisors, and per-account expand to manage profiles.
+- Sale creation modal: multi-step wizard (select client -> select product & sale attributes -> pick inventory profile -> confirm & create).
+- Notifications: bell icon shows count; dropdown with actions; clicking notification navigates to relevant page.
+- Buttons: Primary = filled primary + white text; Secondary = outline; Ghost = no background.
+- Colors: Primary for primary CTAs and important badges, Accent for subtle highlights, Status for success/available badges.
+
+Sample data & seeding
+- Seed users with roles: Admin (full), Supervisor (office), Agent (work), Client (portal).
+- Seed clients with sales history (active, expired, cancelled).
+- Seed suppliers, product types, products with attributes (renewable, rented/owned, warranty), costs and ROI.
+- Seed inventory accounts with profiles (Profile 1..3) and statuses (Available, Occupied, Under Maintenance).
+- Seed sales (linking client + inventory profile + product variant) with different life cycle states and history log entries.
+- Seed tickets for Kanban (account requests, account reports) with owners and assignments.
+- Seed notifications and audit log entries.
+- Seed office finance sample entries for revenue and expenses.
+
+Deliverables (create files exactly as named)
+1. `package.json` (with scripts: dev, build, preview, test)
+2. `vite.config.ts`
+3. `tailwind.config.ts` (includes color tokens: primary #3B82F6, accent #8B5CF6, status #10B981)
+4. `postcss.config.cjs`
+5. `tsconfig.json` (strict mode enabled)
+6. `src/main.tsx`
+7. `src/index.css` (Tailwind base + utility tweaks)
+8. `src/App.tsx` (routing setup with React Router)
+9. `src/pages/Dashboard.tsx` — role-aware (shows Agent/Supervisor/Admin/Client variants)
+10. `src/pages/Clients.tsx` (list + CRUD mock)
+11. `src/pages/ClientProfile.tsx` (sales history, quick actions)
+12. `src/pages/Products.tsx` (product types, products)
+13. `src/pages/Suppliers.tsx`
+14. `src/pages/Inventory.tsx` (accounts + profiles, upload modal)
+15. `src/pages/Sales.tsx` (list, create sale wizard, lifecycle actions)
+16. `src/pages/Kanban.tsx` (tickets board)
+17. `src/pages/Office.tsx` (finance & profitability)
+18. `src/pages/Users.tsx` (RBAC management, hierarchical user assign)
+19. `src/pages/Settings.tsx` (webhooks, system settings)
+20. `src/pages/Playground.tsx`
+21. `src/pages/Login.tsx` (role selector for demo)
+22. `src/components/shell/AppShell.tsx`
+23. `src/components/shell/Sidebar.tsx` (role-aware menu, collapsible)
+24. `src/components/shell/Topbar.tsx` (search, notifications, profile)
+25. `src/components/ui/Card.tsx`
+26. `src/components/ui/Table.tsx`
+27. `src/components/ui/Modal.tsx`
+28. `src/components/ui/Button.tsx`
+29. `src/components/ui/Badge.tsx`
+30. `src/components/ui/Form/Input.tsx`
+31. `src/components/ui/Form/Select.tsx`
+32. `src/components/ui/Form/Toggle.tsx`
+33. `src/components/ui/Form/Textarea.tsx`
+34. `src/components/kanban/Board.tsx`
+35. `src/components/kanban/Column.tsx`
+36. `src/components/kanban/CardItem.tsx`
+37. `src/components/inventory/AccountRow.tsx` (profiles view)
+38. `src/components/sales/SaleWizard.tsx`
+39. `src/components/notifications/NotificationsMenu.tsx`
+40. `src/components/auth/RoleGuard.tsx` (HOC or hook)
+41. `src/lib/api/client.ts` (axios wrapper + auth interceptor + typed service stubs)
+42. `src/lib/api/services.ts` (typed service functions for all modules)
+43. `src/lib/sample-data.ts` (expanded to cover all modules)
+44. `src/types/index.ts` (types for User, Role, Client, Product, Supplier, Account, Profile, Sale, Ticket, Notification, AuditEntry)
+45. `src/hooks/useAuth.tsx` (simple demo auth with role switcher)
+46. `src/hooks/useNotifications.ts` (SSE/WebSocket placeholder)
+47. `src/utils/cn.ts` (class merging helper)
+48. `src/utils/constants.ts` (role permissions, API base URL, etc.)
+49. `README.md` (updated with role-based instructions; where to find dashboards; how to switch roles; where to find Playground; how to run tests; notes on customizing colors and webhook indicators)
+50. `vitest.config.ts` and one test `src/components/ui/__tests__/Card.test.tsx`
+51. `.eslintrc.cjs` (optional, mention in README)
+52. `.prettierrc` (optional, mention in README)
+
+Behavior & UI details (implement in code)
+- AppShell: fixed left sidebar (collapse to icons), topbar fixed; main content scrolls.
+- Sidebar items: Dashboard, Clients, Products, Inventory, Sales, Kanban (Tickets), Office, Suppliers, Users, Settings, Playground. Items visible depend on role:
+  - Admin: All items
+  - Supervisor: Dashboard, Clients, Products, Inventory, Sales, Kanban, Office, Suppliers, Settings
+  - Agent: Dashboard, Clients, Products, Inventory, Sales, Kanban, Settings
+  - Client: Dashboard (portal), Settings (limited)
+- RoleGuard: protect pages; redirect unauthorized users to "Not Authorized" or Client portal.
+- Dashboards: implement mocked metric cards and small charts (use recharts or simple SVG — keep dependencies minimal).
+- Sales lifecycle actions (Renew, Reactivate, Evict, Delete) available via Sale row actions and ClientProfile quick actions; each action logs an audit entry (in-memory) and triggers a mock webhook call (show result in UI).
+- Kanban Tickets: implement drag-and-drop with @dnd-kit, assignment modal, priority tag colored (Primary/Accent/Status use). Supervisor can assign ticket to agent; agent can move/close.
+- Inventory upload: CSV upload modal for Supervisor with simple parser and preview, then seed accounts in-memory.
+- Notifications: bell badge shows unread; notification dropdown supports mark-read; clicking drives focus to related page.
+- Webhooks: allow configuring endpoints and toggling events; "Test webhook" button sends sample payload to endpoint and shows result.
+- Audit log: show entries with user, action, target, timestamp, and link to related entity.
+- Playground: role switcher and examples for every component plus "simulate webhook" and "simulate notification" buttons.
+
+Testing & quality
+- TypeScript strict mode on.
+- One unit test that renders `Card` and asserts title text appears using testing-library.
+- Mention ESLint/Prettier in README.
+
+Project structure & dev commands
+- Provide README with exact commands:
+  - `npm install`
+  - `npm run dev`
+  - `npm run build`
+  - `npm run preview`
+  - `npm run test`
+- Ensure imports match files and the project runs out-of-the-box with seeded data for demo. When API calls are made, they fall back to the in-memory stubs if the backend is unreachable.
+- API client should handle errors gracefully and show user-friendly messages.
+
+Dependencies to include
+- react, react-dom
+- react-router-dom (for routing)
+- vite, @vitejs/plugin-react
+- typescript
+- tailwindcss, postcss, autoprefixer
+- axios (for API calls)
+- lucide-react (for icons)
+- @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (for Kanban)
+- clsx or class-variance-authority (for className utilities)
+- recharts (optional, for charts) or use simple SVG
+- vitest, @testing-library/react, @testing-library/jest-dom (for testing)
+
+Output format:
+- Generate all files with complete, runnable code.
+- Ensure TypeScript types are properly defined and exported.
+- All components should be functional components with TypeScript.
+- Use React hooks (useState, useEffect, useContext) appropriately.
+- Implement proper error boundaries and loading states.
+- Code should be production-ready with proper error handling.
+

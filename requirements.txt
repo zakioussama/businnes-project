@@ -1,0 +1,143 @@
+You are an expert frontend engineer. Update and expand the original React + Vite + TypeScript frontend generation prompt to reflect the new, complete business requirements (TP DEV). Generate a complete, ready-to-run React + Vite project scaffold and a visual-first component library for a clean business-management UI inspired by IceScrum but minimal: white background + a three-color system. Produce code only (no long explanations) and include runnable commands and sample data. Keep UI subtle and professional.
+
+The project contains a backend folder.  
+⚠️ IMPORTANT: You may READ the backend folder and use its files ONLY for CONTEXT.  
+❌ DO NOT modify, refactor, delete, or rewrite any backend files unless I explicitly ask.  
+You may reference backend structure, routes, models, controllers, or API endpoints only to inform your frontend code.
+
+
+High-level purpose
+- The backend is presumed implemented to the spec. The frontend must be role-aware (Admin, Supervisor, Agent, Client) and provide tailored dashboards, full CRUD/management UIs for Clients, Products, Suppliers, Inventory, Sales, Tickets, Office (finance), Reports, Audit logs, and an internal notifications system and webhook settings UI.
+- Build with accessibility, reusability, high TypeScript quality, and clearly-typed API client stubs to call the backend. Include sample in-memory data and stubs where backend endpoints are referenced.
+
+Requirements & constraints (update)
+- Tech stack: React (latest) + Vite + TypeScript.
+- Styling: Tailwind CSS. Use a Tailwind config that defines a neutral grayscale scale and a 3-color system:
+  - Primary: #3B82F6 (blue)
+  - Accent: #8B5CF6 (purple)
+  - Status/Highlight: #10B981 (emerald)
+  - Base surface: White (#FFFFFF) and semantic gray scale (use Tailwind defaults).
+- UI primitives: ShadCN style (component-first, accessible), use Lucide icons.
+- Accessibility: keyboard navigable, semantic HTML, ARIA attributes where needed, color contrast OK.
+- Responsiveness: mobile-first, breakpoints for tablet/desktop.
+- Minimal visual weight: mostly white surfaces, subtle shadows (shadow-sm), rounded corners (rounded-lg/2xl), and restrained use of the 3 colors only for actions / highlights.
+- Role-based routing and UI: sidebar and pages adapt to the signed-in user's role. Implement a RoleGuard/HOC to protect pages and hide UI elements per permissions.
+- Auth: simple stubbed auth flow for demo: login (choose role), store JWT-like token in memory/localStorage, and provide `useAuth()` hook that exposes role. Pages should fetch sample data appropriate to role.
+- Notifications: in-app notification bell in Topbar, dropdown with unread counts; include a WebSocket / SSE placeholder client for real-time notifications.
+- API integration: include an `api/` folder with typed Axios client and service functions for all major modules (users, clients, products, inventory, sales, tickets, office/reports, audit, webhooks). Use TypeScript interfaces for request/response shapes and add fallback in-memory seed data when offline.
+- Webhook settings: provide a settings page to configure Make.com/webhook endpoints and toggle webhook events (sale.created, sale.renewed, ticket.created).
+- Audit log: immutable UI to view actions with filters (user, action type, date range) and simple search.
+- Workflow / sales lifecycle UI: create UI controls to Renew, Reactivate, Evict, Delete a sale and show lifecycle state and history per sale.
+- Inventory linking: when creating a sale, present inventory picker with account/profile split (Profile 1..n). Show inventory status (Available, Occupied, Under Maintenance).
+- Tickets: Kanban-like ticket board where agents create account requests and report account issues; supervisors can assign, change status, and close. Client self-service portal pages provide simplified client actions (view purchases, request renewal, report issue).
+- Office/Finance: pages and components for revenue vs expenses charts (mocked), profit per product, and team performance (mocked).
+- Client Management (CRM): client CRUD, client profile page with sales history and quick actions (renew/reactivate/evict).
+- Product & Supplier Management: product types, product variants (duration, capacity), product attributes (renewable, warranty), cost/ROI fields.
+- RBAC UI: pages to manage roles, permissions and hierarchical user assignment (Admin > Supervisor > Agent). Supervisor sees "Office" items; agent sees CRM, Sales, Tickets; client sees only client portal items.
+- Audit & Immutable actions: visually emphasize actions logged and provide links to view audit details.
+- Tests: TypeScript strict mode on; Vitest + testing-library example for one component.
+- Project should include a single "Playground" demo page that shows components, role switcher, and seeds for all modules.
+
+UI/UX details (update)
+- AppShell: fixed left sidebar (collapse to icons), topbar fixed; main content scrolls. Sidebar items vary by role (Dashboard, Projects, Clients, Products, Inventory, Sales, Tickets, Office, Suppliers, Users, Settings, Playground).
+- Dashboards: provide 3 distinct dashboards (Agent, Supervisor, Admin) with role-specific cards and metrics. Client portal dashboard is simplified.
+  - Agent Dashboard: "Sales expiring today", "Open support tickets", "New sales of the day", "Pending requests".
+  - Supervisor Dashboard: "Pending agent account requests", "Team performance", "Revenue vs Expenses of the day", "Critical tickets".
+  - Admin Dashboard: system health, global metrics, audit quick view, logs.
+- Cards & Tables: use Card and Table components everywhere. Table includes sorting, simple pagination, sticky header, zebra rows.
+- Kanban: used for Tickets and optionally Sales backlog; implement with react-beautiful-dnd or @dnd-kit (choose one) and seed tickets with different statuses & priorities.
+- Inventory UI: show accounts with split profiles; allow upload CSV modal for supervisors, and per-account expand to manage profiles.
+- Sale creation modal: multi-step wizard (select client -> select product & sale attributes -> pick inventory profile -> confirm & create).
+- Notifications: bell icon shows count; dropdown with actions; clicking notification navigates to relevant page.
+- Buttons: Primary = filled primary + white text; Secondary = outline; Ghost = no background.
+- Colors: Primary for primary CTAs and important badges, Accent for subtle highlights, Status for success/available badges.
+
+Sample data & seeding (update)
+- Seed users with roles: Admin (full), Supervisor (office), Agent (work), Client (portal).
+- Seed clients with sales history (active, expired, cancelled).
+- Seed suppliers, product types, products with attributes (renewable, rented/owned, warranty), costs and ROI.
+- Seed inventory accounts with profiles (Profile 1..3) and statuses (Available, Occupied, Under Maintenance).
+- Seed sales (linking client + inventory profile + product variant) with different life cycle states and history log entries.
+- Seed tickets for Kanban (account requests, account reports) with owners and assignments.
+- Seed notifications and audit log entries.
+- Seed office finance sample entries for revenue and expenses.
+
+Deliverables (update — create files exactly as named)
+1. `package.json` (with scripts)
+2. `vite.config.ts`
+3. `tailwind.config.ts` (includes color tokens)
+4. `postcss.config.cjs`
+5. `src/main.tsx`
+6. `src/index.css` (Tailwind base + utility tweaks)
+7. `src/App.tsx`
+8. `src/pages/Dashboard.tsx` — role-aware (shows Agent/Supervisor/Admin/Client variants)
+9. `src/pages/Clients.tsx` (list + CRUD mock)
+10. `src/pages/ClientProfile.tsx` (sales history, quick actions)
+11. `src/pages/Products.tsx` (product types, products)
+12. `src/pages/Suppliers.tsx`
+13. `src/pages/Inventory.tsx` (accounts + profiles, upload modal)
+14. `src/pages/Sales.tsx` (list, create sale wizard, lifecycle actions)
+15. `src/pages/Kanban.tsx` (tickets board)
+16. `src/pages/Office.tsx` (finance & profitability)
+17. `src/pages/Users.tsx` (RBAC management, hierarchical user assign)
+18. `src/pages/Settings.tsx` (webhooks, system settings)
+19. `src/pages/Playground.tsx`
+20. `src/components/shell/AppShell.tsx`
+21. `src/components/shell/Sidebar.tsx` (role-aware menu)
+22. `src/components/shell/Topbar.tsx` (search, notifications, profile)
+23. `src/components/ui/Card.tsx`
+24. `src/components/ui/Table.tsx`
+25. `src/components/ui/Modal.tsx`
+26. `src/components/ui/Form/Input.tsx`
+27. `src/components/ui/Form/Select.tsx`
+28. `src/components/ui/Form/Toggle.tsx`
+29. `src/components/kanban/Board.tsx`
+30. `src/components/kanban/Column.tsx`
+31. `src/components/kanban/CardItem.tsx`
+32. `src/components/inventory/AccountRow.tsx` (profiles view)
+33. `src/components/sales/SaleWizard.tsx`
+34. `src/components/notifications/NotificationsMenu.tsx`
+35. `src/components/auth/RoleGuard.tsx` (HOC or hook)
+36. `src/lib/api/client.ts` (axios wrapper + auth interceptor + typed service stubs)
+37. `src/lib/sample-data.ts` (expanded to cover all modules)
+38. `src/types.d.ts` (types for User, Role, Client, Product, Supplier, Account, Profile, Sale, Ticket, Notification, AuditEntry)
+39. `src/hooks/useAuth.tsx` (simple demo auth with role switcher)
+40. `src/hooks/useNotifications.ts` (SSE/WebSocket placeholder)
+41. `src/utils/cn.ts` (class merging helper)
+42. `README.md` (updated with role-based instructions; where to find dashboards; how to switch roles; where to find Playground; how to run tests; notes on customizing colors and webhook indicators)
+43. `vitest.config.ts` and one test `src/components/ui/__tests__/Card.test.tsx`
+44. `eslint` and `prettier` mentions in README (optional configs)
+
+Behavior & UI details (implement in code)
+- AppShell: fixed left sidebar (collapse to icons), topbar fixed; main content scrolls.
+- Sidebar items: Dashboard, Clients, Products, Inventory, Sales, Kanban (Tickets), Office, Suppliers, Users, Settings, Playground. Items visible depend on role.
+- RoleGuard: protect pages; redirect unauthorized users to "Not Authorized" or Client portal.
+- Dashboards: implement mocked metric cards and small charts (use simple canvas or SVG — keep dependencies minimal).
+- Sales lifecycle actions (Renew, Reactivate, Evict, Delete) available via Sale row actions and ClientProfile quick actions; each action logs an audit entry (in-memory) and triggers a mock webhook call (show result in UI).
+- Kanban Tickets: implement drag-and-drop, assignment modal, priority tag colored (Primary/Accent/Status use). Supervisor can assign ticket to agent; agent can move/close.
+- Inventory upload: CSV upload modal for Supervisor with simple parser and preview, then seed accounts in-memory.
+- Notifications: bell badge shows unread; notification dropdown supports mark-read; clicking drives focus to related page.
+- Webhooks: allow configuring endpoints and toggling events; "Test webhook" button sends sample payload to endpoint and shows result.
+- Audit log: show entries with user, action, target, timestamp, and link to related entity.
+- Playground: role switcher and examples for every component plus "simulate webhook" and "simulate notification" buttons.
+
+Testing & quality
+- TypeScript strict mode on.
+- One unit test that renders `Card` and asserts title text appears using testing-library.
+- Mention ESLint/Prettier in README.
+
+Project structure & dev commands (unchanged)
+- Provide README with exact commands:
+  - `npm install`
+  - `npm run dev`
+  - `npm run build`
+  - `npm run preview`
+  - `npm run test`
+- Ensure imports match files and the project runs out-of-the-box with seeded data for demo. When API calls are made, they fall back to the in-memory stubs if the backend is unreachable.
+
+Output format:
+- Create the project file contents exactly and with runnable code when the user requests file generation later.
+- For this step, you must generate an updated cursor prompt (like this one) that includes all changes above and is ready to be used as the new input for generating the frontend scaffolding and components. The cursor prompt should be explicit about role-based behavior, pages, components, API stubs, notification/webhook placeholders, and the sales/inventory/ticket workflows.
+- Do not include extra commentary — only the updated cursor prompt text (as raw text or wrapped in a single fenced code block) that will be used to generate the project files.
+
+Start now by outputting the updated cursor prompt exactly as specified above.

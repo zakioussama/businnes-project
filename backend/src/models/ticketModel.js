@@ -1,10 +1,10 @@
 import pool from '../config/database.js';
 
 class Ticket {
-  static async create({ userId, clientId, type, priority, description }) {
+  static async create({ title, userId, clientId, type, priority, description }) {
     const [result] = await pool.query(
-      'INSERT INTO tickets (user_id, client_id, type, priority, description, status) VALUES (?, ?, ?, ?, ?, ?)',
-      [userId, clientId, type, priority, description, 'open']
+      'INSERT INTO tickets (title, user_id, client_id, type, priority, description, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [title, userId, clientId, type, priority, description, 'open']
     );
     return { id: result.insertId };
   }
@@ -12,7 +12,7 @@ class Ticket {
   static async findAll() {
     const [rows] = await pool.query(`
         SELECT 
-            t.id, t.status, t.priority, t.type, t.created_at,
+            t.id, t.title, t.status, t.priority, t.type, t.created_at,
             creator.username AS created_by,
             assignee.username AS assigned_to,
             c.full_name AS client_name
@@ -28,7 +28,7 @@ class Ticket {
   static async findByCreator(userId) {
      const [rows] = await pool.query(`
         SELECT 
-            t.id, t.status, t.priority, t.type, t.created_at,
+            t.id, t.title, t.status, t.priority, t.type, t.created_at,
             assignee.username AS assigned_to,
             c.full_name AS client_name
         FROM tickets t
@@ -43,9 +43,9 @@ class Ticket {
   static async findById(id) {
     const [rows] = await pool.query(`
         SELECT 
-            t.*,
+            t.id, t.title, t.status, t.priority, t.type, t.created_at, t.description, t.user_id, t.client_id, t.assigned_to, t.updated_at,
             creator.username AS created_by,
-            assignee.username AS assigned_to,
+            assignee.username AS assigned_to_user_name,
             c.full_name AS client_name
         FROM tickets t
         JOIN users creator ON t.user_id = creator.id

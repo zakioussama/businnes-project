@@ -7,28 +7,28 @@ import { sendWebhook } from '../utils/webhook.js';
 // @route   POST /api/tickets
 // @access  Private (Agent, Supervisor, Admin)
 export const createTicket = async (req, res) => {
-    const { clientId, type, priority, description } = req.body;
+    const { title, clientId, type, priority, description } = req.body;
     const userId = req.user.id;
 
-    if (!type || !description) {
-        return res.status(400).json({ message: 'Type and description are required.' });
+    if (!title || !type || !description) {
+        return res.status(400).json({ message: 'Title, type, and description are required.' });
     }
 
     try {
-        const { id: ticketId } = await Ticket.create({ userId, clientId, type, priority, description });
+        const { id: ticketId } = await Ticket.create({ title, userId, clientId, type, priority, description });
 
         // --- Post-creation Actions ---
-        const logDetails = `Ticket ID: ${ticketId}, Type: ${type}, Priority: ${priority || 'medium'}`;
+        const logDetails = `Ticket ID: ${ticketId}, Title: ${title}, Type: ${type}, Priority: ${priority || 'medium'}`;
         // 1. Log event
         await Log.logAction(userId, 'TICKET_CREATED', logDetails);
 
         // 2. Notify supervisors
-        const notifTitle = `New Ticket Created (#${ticketId})`;
-        const notifMessage = `A new ticket of type '${type}' was created by user ID ${userId}.`;
+        const notifTitle = `New Ticket Created: "${title}" (#${ticketId})`;
+        const notifMessage = `A new ticket titled "${title}" of type '${type}' was created by user ID ${userId}.`;
         await Notification.createForRole({ role: 'supervisor', title: notifTitle, message: notifMessage });
 
         // 3. Trigger webhook
-        sendWebhook('ticket_created', { ticketId, createdBy: userId, type, status: 'open' });
+        sendWebhook('ticket_created', { ticketId, createdBy: userId, title, type, status: 'open' });
 
         res.status(201).json({ message: 'Ticket created successfully.', ticketId });
     } catch (error) {

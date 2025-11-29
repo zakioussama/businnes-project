@@ -86,6 +86,7 @@ CREATE TABLE sales (
 -- 8. TICKETS
 CREATE TABLE tickets (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
     user_id INT NOT NULL,
     client_id INT,
     type ENUM('request_account','issue','other') NOT NULL,

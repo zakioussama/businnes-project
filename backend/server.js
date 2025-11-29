@@ -18,6 +18,7 @@ import expensesRoutes from './src/routes/expensesRoutes.js';
 import performanceRoutes from './src/routes/performanceRoutes.js';
 import cashboxRoutes from './src/routes/cashboxRoutes.js';
 import dashboardRoutes from './src/routes/dashboardRoutes.js';
+import searchRoutes from './src/routes/searchRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -47,6 +48,7 @@ app.use('/api/expenses', expensesRoutes);
 app.use('/api/performance', performanceRoutes);
 app.use('/api/cashbox', cashboxRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/search', searchRoutes);
 
 // --- Root Route ---
 app.get('/', (req, res) => {
